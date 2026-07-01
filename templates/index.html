@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CAP Simulation - {{ node_name }}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light p-4">
+    <div class="container bg-white p-5 rounded shadow-sm" style="max-width: 600px;">
+        <h2 class="text-primary">{{ node_name }}</h2>
+        <p class="badge bg-secondary fs-6">Mode Sistem: {{ mode }}</p>
+        <hr>
+        
+        <div class="card my-4 bg-dark text-light">
+            <div class="card-body text-center">
+                <h6 class="card-title text-secondary">NILAI DATA SAAT INI</h6>
+                <h2 class="display-6" id="data-display">{{ current_data }}</h2>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Input Data Baru:</label>
+            <div class="input-group">
+                <input type="text" id="input-value" class="form-control" placeholder="Ketik data...">
+                <button class="btn btn-success" onclick="writeData()">Kirim Tulis (Write)</button>
+            </div>
+        </div>
+        
+        <button class="btn btn-outline-primary w-100" onclick="refreshData()">🔄 Refresh Baca (Read)</button>
+        <div id="log-message" class="mt-3 alert d-none"></div>
+    </div>
+
+    <script>
+        function refreshData() {
+            fetch('/read')
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('data-display').innerText = data.data;
+            });
+        }
+
+        function writeData() {
+            const val = document.getElementById('input-value').value;
+            const logBox = document.getElementById('log-message');
+            if(!val) return;
+
+            fetch('/write', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({value: val})
+            })
+            .then(async res => {
+                const data = await res.json();
+                logBox.classList.remove('d-none', 'alert-success', 'alert-danger');
+                if(res.ok) {
+                    logBox.classList.add('alert-success');
+                    logBox.innerText = data.message;
+                    refreshData();
+                } else {
+                    logBox.classList.add('alert-danger');
+                    logBox.innerText = data.message;
+                }
+            }).catch(err => {
+                logBox.classList.remove('d-none', 'alert-success');
+                logBox.classList.add('alert-danger');
+                logBox.innerText = "Koneksi ke Node terputus (Timeout/Network Error).";
+            });
+        }
+    </script>
+</body>
+</html>

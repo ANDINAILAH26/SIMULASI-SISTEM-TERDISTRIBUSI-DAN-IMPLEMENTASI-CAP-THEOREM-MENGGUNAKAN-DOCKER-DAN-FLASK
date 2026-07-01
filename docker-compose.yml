@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  node_a:
+    build: .
+    container_name: node_a
+    ports:
+      - "5001:5000"
+    environment:
+      - NODE_NAME=Node_A
+      - OTHER_NODES=node_b,node_c
+      - SYSTEM_MODE=CP # Ubah jadi AP jika ingin tes skenario AP
+    networks:
+      - cap-network
+
+  node_b:
+    build: .
+    container_name: node_b
+    ports:
+      - "5002:5000"
+    environment:
+      - NODE_NAME=Node_B
+      - OTHER_NODES=node_a,node_c
+      - SYSTEM_MODE=CP
+    networks:
+      - cap-network
+
+  node_c:
+    build: .
+    container_name: node_c
+    ports:
+      - "5003:5000"
+    environment:
+      - NODE_NAME=Node_C
+      - OTHER_NODES=node_a,node_b
+      - SYSTEM_MODE=CP
+    networks:
+      - cap-network
+
+networks:
+  cap-network:
+    driver: bridge
